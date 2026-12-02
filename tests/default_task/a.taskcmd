@@ -1,0 +1,4 @@
+.tasks
+
+  .default
+    .cmd echo Hello from default task
