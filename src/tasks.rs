@@ -153,6 +153,12 @@ impl Tasks {
         Ok(exit_status)
     }
 
+    /// Returns `true` when a task with a specified name exists.
+    #[must_use]
+    pub fn contains(&self, name: &str) -> bool {
+        self.items.contains_key(name)
+    }
+
     /// Displays a list of tasks.
     pub fn list(&self, cm: ColorMode) {
         let width = self.items.keys().map(String::len).max().unwrap_or_default();
