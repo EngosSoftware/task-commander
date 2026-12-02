@@ -5,6 +5,6 @@ fn _0001() {
         .failure()
         .code(1)
         .stdout("")
-        .stderr("error: dependency cycle for task: uncle\n")
+        .stderr("error: dependency cycle for task: child\n")
         .execute();
 }
