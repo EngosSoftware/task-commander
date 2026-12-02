@@ -1,0 +1,5 @@
+.tasks
+
+  .default
+    .cmd basename "$(pwd)"
+      .dir ./nonexisting

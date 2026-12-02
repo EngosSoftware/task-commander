@@ -2,6 +2,7 @@ mod always_failing_command;
 mod cli;
 mod custom_working_dir;
 mod default_task;
+mod default_task_failing;
 mod dependency_cycle;
 mod duplicated_command_dir;
 mod duplicated_tasks;

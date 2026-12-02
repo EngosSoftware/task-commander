@@ -289,7 +289,7 @@ impl Tasks {
                                 other => return Err(err_unexpected_node(other.to_string())),
                             }
                         }
-                        tasks.items.insert(task_name.clone(), task);
+                        tasks.items.insert(task_name, task);
                     }
                 }
                 other => return Err(err_unexpected_node(other.to_string())),
