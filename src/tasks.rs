@@ -4,9 +4,7 @@ use super::errors::{
 };
 use crate::command::execute;
 use antex::{ColorMode, StyledText, Text};
-use petgraph::Graph;
-use petgraph::algo::toposort;
-use petgraph::graph::NodeIndex;
+use dagis::TypedDiGraph;
 use std::collections::{BTreeMap, HashMap};
 use std::process::ExitStatus;
 
@@ -296,36 +294,30 @@ impl Tasks {
 
     /// Sorts tasks topologically, detect non-existing subtasks and dependency cycles.
     fn sort_tasks_topologically(tasks: &Self) -> Result<Vec<String>> {
-        let mut graph = Graph::<String, ()>::new();
-        let mut name_by_index: HashMap<NodeIndex, String> = HashMap::new();
-        let mut index_by_name: HashMap<String, NodeIndex> = HashMap::new();
+        let mut graph = TypedDiGraph::<String>::default();
+        let mut vertex_by_name: HashMap<String, usize> = HashMap::new();
         // Add all nodes to the graph.
         for (name, _) in tasks {
-            let node_index = graph.add_node(name.to_owned());
-            name_by_index.insert(node_index, name.to_owned());
-            index_by_name.insert(name.to_owned(), node_index);
+            let node_index = graph.vertex(name.to_owned());
+            vertex_by_name.insert(name.to_owned(), node_index);
         }
         // Add directed edges to the graph, from child node to parent node.
         for (name, task) in tasks {
-            let parent_index = index_by_name.get(name).copied().unwrap();
+            let parent_vertex = vertex_by_name.get(name).copied().unwrap();
             for action in &task.actions {
                 if let Action::Task(name) = action {
-                    let Some(child_index) = index_by_name.get(name).copied() else {
+                    let Some(child_vertex) = vertex_by_name.get(name).copied() else {
                         return Err(err_task_not_found(name.to_owned()));
                     };
-                    graph.add_edge(child_index, parent_index, ());
+                    graph.edge(child_vertex, parent_vertex);
                 }
             }
         }
         // Sort topologically, detect cycles.
-        match toposort(&graph, None) {
-            Ok(indexes) => Ok(indexes
-                .iter()
-                .map(|index| name_by_index.get(index).cloned().unwrap())
-                .collect()),
-            Err(cycle) => Err(err_dependency_cycle(
-                name_by_index.get(&cycle.node_id()).cloned().unwrap(),
-            )),
+        if graph.acyclic() {
+            Ok(graph.sort())
+        } else {
+            Err(err_dependency_cycle(graph.cycle()[0].clone()))
         }
     }
 

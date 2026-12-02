@@ -24,10 +24,8 @@ include = [
 [dependencies]
 antex = "0.2.6"
 clars = "0.5.0"
+dagis = "0.1.0"
 diml = "0.2.1"
-petgraph = "0.8.3"
-# indexmap lowered because of petgraph - remove when petgraph upgrades
-indexmap = "=2.6.0"
 
 [dev-dependencies]
 cli-assert = "0.1.13"
