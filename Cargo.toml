@@ -1,6 +1,6 @@
 [package]
 name = "task-commander"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Dariusz Depta <depta@engos.de>"]
 description = "TaskCommander"
 documentation = "https://docs.rs/task-commander"
@@ -24,7 +24,7 @@ include = [
 [dependencies]
 antex = "0.2.6"
 clars = "0.5.0"
-dagis = "0.1.0"
+dagis = "0.2.0"
 diml = "0.2.1"
 
 [dev-dependencies]

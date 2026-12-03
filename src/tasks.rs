@@ -4,7 +4,7 @@ use super::errors::{
 };
 use crate::command::execute;
 use antex::{ColorMode, StyledText, Text};
-use dagis::TypedDiGraph;
+use dagis::{DiGraph, LabeledVertex};
 use std::collections::{BTreeMap, HashMap};
 use std::process::ExitStatus;
 
@@ -300,30 +300,27 @@ impl Tasks {
 
     /// Sorts tasks topologically, detect non-existing subtasks and dependency cycles.
     fn sort_tasks_topologically(tasks: &Self) -> Result<Vec<String>> {
-        let mut graph = TypedDiGraph::<String>::default();
-        let mut vertex_by_name: HashMap<String, usize> = HashMap::new();
-        // Add all nodes to the graph.
+        let mut graph = DiGraph::<String>::new();
+        // Add all task names to the graph.
         for (name, _) in tasks {
-            let node_index = graph.vertex(name.to_owned());
-            vertex_by_name.insert(name.to_owned(), node_index);
+            graph.add_vertex(name.to_string());
         }
         // Add directed edges to the graph, from child node to parent node.
         for (name, task) in tasks {
-            let parent_vertex = vertex_by_name.get(name).copied().unwrap();
+            let parent = graph.vertex(name).unwrap();
             for action in &task.actions {
                 if let Action::Task(name) = action {
-                    let Some(child_vertex) = vertex_by_name.get(name).copied() else {
-                        return Err(err_task_not_found(name.to_owned()));
+                    let Some(child) = graph.vertex(name) else {
+                        return Err(err_task_not_found(name.to_string()));
                     };
-                    graph.edge(child_vertex, parent_vertex);
+                    graph.add_edge(child, parent);
                 }
             }
         }
-        // Sort topologically, detect cycles.
-        if graph.acyclic() {
-            Ok(graph.sort())
-        } else {
-            Err(err_dependency_cycle(graph.cycle()[0].clone()))
+        // Sort graph topologically or detect tasks in a cycle.
+        match graph.sort() {
+            Ok(sorted) => Ok(graph.cloned_labels(sorted)),
+            Err(cycle) => Err(err_dependency_cycle(graph.cloned_labels(cycle))),
         }
     }
 

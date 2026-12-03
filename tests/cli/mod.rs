@@ -24,7 +24,7 @@ For more information, try '-h' or '--help'
 
 #[test]
 fn _0002() {
-    let expected_stdout = "task-commander v0.1.1\n";
+    let expected_stdout = "task-commander v0.1.2\n";
     cli_assert::command!()
         .arg("-V")
         .success()

@@ -68,8 +68,8 @@ pub const fn err_task_not_found(name: String) -> TaskCommanderError {
 }
 
 #[must_use]
-pub const fn err_dependency_cycle(name: String) -> TaskCommanderError {
-    TaskCommanderError::DependencyCycle(name)
+pub fn err_dependency_cycle(mut cycle: Vec<String>) -> TaskCommanderError {
+    TaskCommanderError::DependencyCycle(cycle.remove(0))
 }
 
 #[must_use]

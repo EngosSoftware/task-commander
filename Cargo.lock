@@ -25,9 +25,9 @@ checksum = "ef417f821ef79296ed89405aea025a756f5ab48b5f7a47db6698f3f3da4f1bc5"
 
 [[package]]
 name = "dagis"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3fd9ff595b2ca4e5be81234b17cc53efb051562923f4ef1087dfb38201f89ad1"
+checksum = "d92c0ae73fe80cffb8fac79cbeef2531c5cc48e45fdbc6c9da028864da81c686"
 
 [[package]]
 name = "diml"
@@ -37,7 +37,7 @@ checksum = "ec1dfab373d3ddb0edf9436ab9526f74228cc34daf40879231ab899f13d2e766"
 
 [[package]]
 name = "task-commander"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "antex",
  "clars",
